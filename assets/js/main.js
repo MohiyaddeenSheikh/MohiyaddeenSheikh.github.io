@@ -24,6 +24,10 @@ document.addEventListener("DOMContentLoaded", () => {
     const status = vscode?.querySelector(".vscode-mini-status");
     const social = home?.querySelector(".home__social");
 
+    // Remember the exact desktop position before mobile setup moves the icons.
+    const socialOriginalParent = social?.parentNode || null;
+    const socialOriginalNextSibling = social?.nextSibling || null;
+
     const about = document.getElementById("about");
     const skills = document.getElementById("skills");
     const qualification = document.getElementById("qualification");
@@ -258,37 +262,44 @@ if (aboutContainer) {
 
     const aboutCopy = aboutContainer.cloneNode(true);
 
-    // Find the original image slider inside the cloned content
-    const swiper = aboutCopy.querySelector(
-        ".swiper-container-about-me"
-    );
+    // Use the same portrait component as the Introduction panel.
+    // This is a separate visual clone for mobile About Me only.
+    const introductionPortrait = home.querySelector(":scope > .home__container .home__content .home__img")
+        || home.querySelector(".home__img");
 
-    if (swiper) {
+    if (introductionPortrait) {
+        const mobilePortrait = introductionPortrait.cloneNode(true);
+        mobilePortrait.classList.add("about-mobile-animated-portrait");
+        mobilePortrait.setAttribute("aria-hidden", "true");
 
-        const originalImage = swiper.querySelector("img");
+        // The original canvas owns the live Three.js renderer. Do not clone it:
+        // a second canvas would not create a second independent animation.
+        mobilePortrait.querySelectorAll("canvas").forEach(canvas => canvas.remove());
 
-        if (originalImage) {
-
-            const mobileImage = originalImage.cloneNode(true);
-
-            mobileImage.className = "about__image-mobile";
-
-            // New image ONLY in mobile About Me panel
-            mobileImage.src = "assets/img/portfoliopic2.png";
-
-            mobileImage.removeAttribute("srcset");
-            mobileImage.removeAttribute("sizes");
-
-            // Add the new image at the beginning of About content
-            aboutCopy.insertBefore(
-                mobileImage,
-                aboutCopy.firstChild
-            );
+        // Give the cloned SVG mask a unique ID so it cannot affect the desktop portrait.
+        const clonedMask = mobilePortrait.querySelector("mask[id]");
+        if (clonedMask) {
+            const oldMaskId = clonedMask.id;
+            const newMaskId = `about-mobile-${oldMaskId}`;
+            clonedMask.id = newMaskId;
+            mobilePortrait.querySelectorAll("[mask]").forEach(node => {
+                node.setAttribute("mask", `url(#${newMaskId})`);
+            });
         }
 
-        // Remove the old image slider from the mobile clone
-        swiper.remove();
+        // Avoid duplicate IDs from the cloned portrait.
+        mobilePortrait.removeAttribute("id");
+        mobilePortrait.querySelectorAll("[id]").forEach(node => {
+            if (node !== clonedMask) node.removeAttribute("id");
+        });
+
+        const aboutData = aboutCopy.querySelector(".about__data");
+        aboutCopy.insertBefore(mobilePortrait, aboutData || aboutCopy.firstChild);
     }
+
+    // Remove the original About image carousel from this mobile-only clone.
+    const oldAboutSlider = aboutCopy.querySelector(".swiper-container-about-me");
+    if (oldAboutSlider) oldAboutSlider.remove();
 
     aboutPane.appendChild(aboutCopy);
 }
@@ -1480,6 +1491,16 @@ skillsPane.querySelectorAll(".skills__data").forEach(item => {
 
         if (status) {
             vscode.insertBefore(profile, status);
+        }
+
+        // Put Scholar, GitHub and the other social icons back exactly where
+        // they were in the original desktop DOM before mobile mode moved them.
+        if (socialOriginalParent && social && social.parentNode !== socialOriginalParent) {
+            if (socialOriginalNextSibling && socialOriginalNextSibling.parentNode === socialOriginalParent) {
+                socialOriginalParent.insertBefore(social, socialOriginalNextSibling);
+            } else {
+                socialOriginalParent.appendChild(social);
+            }
         }
 
         /* Restore original typing animation for desktop */

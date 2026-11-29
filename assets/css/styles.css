@@ -9411,3 +9411,63 @@ html, body {
 }
 
 
+
+
+/* =========================================================
+   MOBILE ABOUT — INTRODUCTION PORTRAIT CLONE
+   Desktop portrait and desktop About layout remain untouched.
+========================================================= */
+@media screen and (max-width: 767px) {
+    #home .vscode-mobile-about .about-mobile-animated-portrait {
+        display: flex !important;
+        position: relative !important;
+        width: min(100%, 245px) !important;
+        height: 225px !important;
+        margin: 8px auto 22px !important;
+        align-items: center !important;
+        justify-content: center !important;
+        overflow: visible !important;
+        isolation: isolate;
+        flex: 0 0 auto !important;
+    }
+
+    #home .vscode-mobile-about .about-mobile-animated-portrait .home__blob {
+        display: block !important;
+        position: relative !important;
+        width: 100% !important;
+        height: 100% !important;
+        max-width: 100% !important;
+        object-fit: contain !important;
+    }
+
+    #home .vscode-mobile-about .about-mobile-animated-portrait .portrait-neon-border {
+        display: block !important;
+        position: absolute !important;
+        inset: 0 !important;
+        width: 100% !important;
+        height: 100% !important;
+        pointer-events: none !important;
+    }
+}
+
+@media screen and (min-width: 768px) {
+    .about-mobile-animated-portrait {
+        display: none !important;
+    }
+}
+/* ABOUT ME IMAGE — transparent container, inherit the surrounding panel */
+#about .swiper-container-about-me,
+#about .swiper-container-about-me .swiper-wrapper,
+#about .swiper-container-about-me .swiper-slide,
+#about .swiper-container-about-me .img-about-me,
+#home .vscode-desktop-about-view .swiper-container-about-me,
+#home .vscode-desktop-about-view .swiper-container-about-me .swiper-wrapper,
+#home .vscode-desktop-about-view .swiper-container-about-me .swiper-slide,
+#home .vscode-desktop-about-view .swiper-container-about-me .img-about-me {
+    background: transparent !important;
+}
+
+#about .swiper-container-about-me .img-about-me,
+#home .vscode-desktop-about-view .swiper-container-about-me .img-about-me {
+    background-color: transparent !important;
+}
