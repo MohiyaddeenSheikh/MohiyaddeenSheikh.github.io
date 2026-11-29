@@ -238,47 +238,60 @@ document.addEventListener("DOMContentLoaded", () => {
         profilePane.appendChild(profile);
 
 
-        /* =================================================
-           ABOUT ME PANEL
-        ================================================= */
+/* =================================================
+   ABOUT ME PANEL
+================================================= */
 
-        const aboutHeading = about.querySelector(".section__title");
-        const aboutSubtitle = about.querySelector(".section__subtitle");
-        const aboutContainer = about.querySelector(".about__container");
+const aboutHeading = about.querySelector(".section__title");
+const aboutSubtitle = about.querySelector(".section__subtitle");
+const aboutContainer = about.querySelector(".about__container");
 
-        if (aboutHeading) {
-            aboutPane.appendChild(aboutHeading.cloneNode(true));
-        }
+if (aboutHeading) {
+    aboutPane.appendChild(aboutHeading.cloneNode(true));
+}
 
-        if (aboutSubtitle) {
-            aboutPane.appendChild(aboutSubtitle.cloneNode(true));
-        }
+if (aboutSubtitle) {
+    aboutPane.appendChild(aboutSubtitle.cloneNode(true));
+}
 
-        if (aboutContainer) {
+if (aboutContainer) {
 
-            const aboutCopy = aboutContainer.cloneNode(true);
+    const aboutCopy = aboutContainer.cloneNode(true);
 
-            const swiper = aboutCopy.querySelector(
-                ".swiper-container-about-me"
+    // Find the original image slider inside the cloned content
+    const swiper = aboutCopy.querySelector(
+        ".swiper-container-about-me"
+    );
+
+    if (swiper) {
+
+        const originalImage = swiper.querySelector("img");
+
+        if (originalImage) {
+
+            const mobileImage = originalImage.cloneNode(true);
+
+            mobileImage.className = "about__image-mobile";
+
+            // New image ONLY in mobile About Me panel
+            mobileImage.src = "assets/img/portfoliopic2.png";
+
+            mobileImage.removeAttribute("srcset");
+            mobileImage.removeAttribute("sizes");
+
+            // Add the new image at the beginning of About content
+            aboutCopy.insertBefore(
+                mobileImage,
+                aboutCopy.firstChild
             );
-
-            if (swiper) {
-
-                const img = swiper.querySelector("img");
-
-                if (img) {
-
-                    const image = img.cloneNode(true);
-                    image.className = "about__image-mobile";
-
-                    aboutCopy.insertBefore(image, aboutCopy.firstChild);
-                }
-
-                swiper.remove();
-            }
-
-            aboutPane.appendChild(aboutCopy);
         }
+
+        // Remove the old image slider from the mobile clone
+        swiper.remove();
+    }
+
+    aboutPane.appendChild(aboutCopy);
+}
 
 
         /* =================================================

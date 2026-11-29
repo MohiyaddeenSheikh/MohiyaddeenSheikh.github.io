@@ -9397,3 +9397,17 @@ html, body {
     }
 }
 
+@media screen and (max-width: 767px) {
+
+    .about__image-mobile {
+        display: block;
+        width: 220px;
+        max-width: 40%;
+        height: auto;
+        object-fit: contain;
+        margin: 0 auto 20px;
+    }
+
+}
+
+
