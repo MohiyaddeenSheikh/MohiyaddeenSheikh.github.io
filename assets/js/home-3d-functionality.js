@@ -94,7 +94,7 @@ const MOBILE_DEFAULT_SETTINGS = {
     ...DESKTOP_DEFAULT_SETTINGS,
     size: 35,
     x: 0,
-    y: -12,
+    y: -5,
     tilt: 0
 };
 
