@@ -9455,6 +9455,8 @@ html, body {
         display: none !important;
     }
 }
+
+
 /* ABOUT ME IMAGE — transparent container, inherit the surrounding panel */
 #about .swiper-container-about-me,
 #about .swiper-container-about-me .swiper-wrapper,
@@ -9470,4 +9472,11 @@ html, body {
 #about .swiper-container-about-me .img-about-me,
 #home .vscode-desktop-about-view .swiper-container-about-me .img-about-me {
     background-color: transparent !important;
+}
+
+
+/* MOBILE ABOUT: show the shared Three.js cap canvas over the About portrait. */
+@media screen and (max-width: 767px) {
+  #home-3d-canvas.home-3d-canvas { display:block !important; visibility:visible !important; opacity:1 !important; pointer-events:none !important; }
+  .portfolio-cap-gear, #portfolio-cap-ui { display:none !important; }
 }

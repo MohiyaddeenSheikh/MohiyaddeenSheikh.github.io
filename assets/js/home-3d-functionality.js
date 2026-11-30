@@ -29,9 +29,28 @@ import { createGraduationCap } from "./home-3d-shape.js";
     "use strict";
 
     const canvas = document.getElementById("home-3d-canvas");
-    const portrait = document.querySelector("#home .home__blob");
+    const originalPortrait = document.querySelector("#home .home__blob");
 
-    if (!canvas || !portrait) {
+    // On mobile About Me, follow its cloned portrait; desktop remains unchanged.
+    function getTargetPortrait() {
+        if (window.matchMedia("(max-width: 767px)").matches) {
+            const mobilePortrait = document.querySelector(
+                "#home .vscode-mobile-about .about-mobile-animated-portrait .home__blob"
+            );
+            const panel = mobilePortrait?.closest(".vscode-mobile-about");
+            if (mobilePortrait && panel) {
+                const panelStyle = window.getComputedStyle(panel);
+                const rect = mobilePortrait.getBoundingClientRect();
+                if (panelStyle.display !== "none" && panelStyle.visibility !== "hidden" &&
+                    Number(panelStyle.opacity) > 0.05 && rect.width > 0 && rect.height > 0) {
+                    return mobilePortrait;
+                }
+            }
+        }
+        return originalPortrait;
+    }
+
+    if (!canvas || !originalPortrait) {
         console.error("Graduation cap: required portfolio elements not found.");
         return;
     }
@@ -579,7 +598,9 @@ try {
 
 function updateCapPosition() {
 
-    const rect = portrait.getBoundingClientRect();
+    const targetPortrait = getTargetPortrait();
+    if (!targetPortrait) return;
+    const rect = targetPortrait.getBoundingClientRect();
 
     if (!rect.width || !rect.height) return;
 
@@ -997,7 +1018,9 @@ function updateCapPosition() {
     let lastY = 0;
 
     function pointerHitsCap(event) {
-        const rect = portrait.getBoundingClientRect();
+        const targetPortrait = getTargetPortrait();
+        if (!targetPortrait) return false;
+        const rect = targetPortrait.getBoundingClientRect();
 
         const centerX =
             rect.left + rect.width / 2 + Number(settings.x);
@@ -1091,7 +1114,22 @@ function updateCapPosition() {
 
     if ("ResizeObserver" in window) {
         const observer = new ResizeObserver(updateCapPosition);
-        observer.observe(portrait);
+        observer.observe(originalPortrait);
+        const observeMobilePortrait = () => {
+            const mobilePortrait = document.querySelector(
+                "#home .vscode-mobile-about .about-mobile-animated-portrait .home__blob"
+            );
+            if (mobilePortrait) observer.observe(mobilePortrait);
+        };
+        observeMobilePortrait();
+        const panelObserver = new MutationObserver(() => {
+            observeMobilePortrait();
+            updateCapPosition();
+        });
+        const homeRoot = document.getElementById("home");
+        if (homeRoot) panelObserver.observe(homeRoot, {
+            subtree: true, attributes: true, attributeFilter: ["style", "class"]
+        });
     }
 
     // =====================================================
