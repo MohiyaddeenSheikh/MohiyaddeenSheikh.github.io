@@ -92,7 +92,7 @@ import { createGraduationCap } from "./home-3d-shape.js";
 // Mobile has its own starting position and independent saved preferences.
 const MOBILE_DEFAULT_SETTINGS = {
     ...DESKTOP_DEFAULT_SETTINGS,
-    size: 30,
+    size: 35,
     x: 0,
     y: -12,
     tilt: 0
