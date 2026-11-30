@@ -34,7 +34,7 @@ import { createGraduationCap } from "./home-3d-shape.js";
     // remains the default, while the cloned About Me portrait is used on mobile.
     function getActivePortrait() {
         const mobilePortrait = document.querySelector(
-            ".mobile-about-portrait .home__blob"
+            ".about-mobile-animated-portrait .home__blob"
         );
 
         const desktopPortrait = document.querySelector(
@@ -61,10 +61,12 @@ import { createGraduationCap } from "./home-3d-shape.js";
         return null;
     }
 
+    // The mobile About portrait may be created by main.js after this module
+    // starts. Do not abort initialization just because it is not in the DOM yet.
     let portrait = getActivePortrait();
 
-    if (!canvas || !portrait) {
-        console.error("Graduation cap: required portfolio elements not found.");
+    if (!canvas) {
+        console.error("Graduation cap: #home-3d-canvas was not found.");
         return;
     }
 
@@ -1200,12 +1202,27 @@ function updateCapPosition() {
         );
 
         const mobilePortrait = document.querySelector(
-            ".mobile-about-portrait .home__blob"
+            ".about-mobile-animated-portrait .home__blob"
         );
 
         if (desktopPortrait) observer.observe(desktopPortrait);
         if (mobilePortrait) observer.observe(mobilePortrait);
     }
+
+    // Watch for the mobile About portrait if main.js inserts it after this
+    // module has initialized. Once it appears, position the cap over it.
+    const portraitMutationObserver = new MutationObserver(() => {
+        const activePortrait = getActivePortrait();
+        if (activePortrait && activePortrait !== portrait) {
+            portrait = activePortrait;
+            updateCapPosition();
+        }
+    });
+
+    portraitMutationObserver.observe(document.body, {
+        childList: true,
+        subtree: true
+    });
 
     // =====================================================
     // 23. MAIN ANIMATION
