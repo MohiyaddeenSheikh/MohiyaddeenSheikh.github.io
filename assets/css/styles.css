@@ -9430,6 +9430,7 @@ html, body {
         isolation: isolate;
         flex: 0 0 auto !important;
     }
+    
 
     #home .vscode-mobile-about .about-mobile-animated-portrait .home__blob {
         display: block !important;
@@ -9498,7 +9499,7 @@ html, body {
     justify-content: center !important;
     border: 1px solid rgba(139, 92, 246, .35) !important;
     border-radius: 18px !important;
-    background: var(--container-color) !important;
+    background: transparent !important;
     box-shadow: 0 0 12px rgba(139,92,246,.12), 0 0 35px rgba(59,130,246,.08), inset 0 0 18px rgba(139,92,246,.06) !important;
     isolation: isolate !important;
     overflow: visible !important;
@@ -9526,3 +9527,5 @@ html, body {
 @media screen and (min-width: 768px) {
   .about-mobile-animated-portrait { display: none !important; }
 }
+
+
