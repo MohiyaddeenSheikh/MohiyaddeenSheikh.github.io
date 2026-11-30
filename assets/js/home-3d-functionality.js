@@ -29,29 +29,41 @@ import { createGraduationCap } from "./home-3d-shape.js";
     "use strict";
 
     const canvas = document.getElementById("home-3d-canvas");
-    const originalPortrait = document.querySelector("#home .home__blob");
 
-    // On mobile About Me, follow its cloned portrait; desktop remains unchanged.
-    function getTargetPortrait() {
-        if (window.matchMedia("(max-width: 767px)").matches) {
-            const mobilePortrait = document.querySelector(
-                "#home .vscode-mobile-about .about-mobile-animated-portrait .home__blob"
+    // Select the portrait that is currently visible. The desktop portrait
+    // remains the default, while the cloned About Me portrait is used on mobile.
+    function getActivePortrait() {
+        const mobilePortrait = document.querySelector(
+            ".mobile-about-portrait .home__blob"
+        );
+
+        const desktopPortrait = document.querySelector(
+            "#home .home__blob"
+        );
+
+        function isVisible(element) {
+            if (!element) return false;
+
+            const rect = element.getBoundingClientRect();
+            const style = window.getComputedStyle(element);
+
+            return (
+                rect.width > 0 &&
+                rect.height > 0 &&
+                style.display !== "none" &&
+                style.visibility !== "hidden"
             );
-            const panel = mobilePortrait?.closest(".vscode-mobile-about");
-            const frame = mobilePortrait?.closest(".about-mobile-animated-portrait");
-            if (mobilePortrait && panel && frame) {
-                const panelStyle = window.getComputedStyle(panel);
-                const frameRect = frame.getBoundingClientRect();
-                if (panelStyle.display !== "none" && panelStyle.visibility !== "hidden" &&
-                    Number(panelStyle.opacity) > 0.05 && frameRect.width > 0 && frameRect.height > 0) {
-                    return mobilePortrait;
-                }
-            }
         }
-        return originalPortrait;
+
+        if (isVisible(mobilePortrait)) return mobilePortrait;
+        if (isVisible(desktopPortrait)) return desktopPortrait;
+
+        return null;
     }
 
-    if (!canvas || !originalPortrait) {
+    let portrait = getActivePortrait();
+
+    if (!canvas || !portrait) {
         console.error("Graduation cap: required portfolio elements not found.");
         return;
     }
@@ -64,7 +76,7 @@ import { createGraduationCap } from "./home-3d-shape.js";
     // 1. SETTINGS
     // =====================================================
 
- const DEFAULT_SETTINGS = {
+ const DESKTOP_DEFAULT_SETTINGS = {
     size: 42,
     x: -4,
     y: -21,
@@ -75,29 +87,53 @@ import { createGraduationCap } from "./home-3d-shape.js";
     movementMode: "random"
 };
 
-let settings = { ...DEFAULT_SETTINGS };
+// Mobile has its own starting position and independent saved preferences.
+const MOBILE_DEFAULT_SETTINGS = {
+    ...DESKTOP_DEFAULT_SETTINGS,
+    size: 30,
+    x: 0,
+    y: -12,
+    tilt: 0
+};
 
-try {
-    const saved = JSON.parse(
-        localStorage.getItem("portfolio-cap-settings")
-    );
+const MOBILE_QUERY = window.matchMedia("(max-width: 767px)");
+const DESKTOP_SETTINGS_KEY = "portfolio-cap-settings";
+const MOBILE_SETTINGS_KEY = "portfolio-cap-settings-mobile";
+let isMobileLayout = MOBILE_QUERY.matches;
 
-    if (saved && typeof saved === "object") {
-        settings = { ...DEFAULT_SETTINGS, ...saved };
-
-        // Migrate old 100% default to 42%.
-        if (Number(saved.size) === 100) {
-            settings.size = 42;
-        }
-
-        localStorage.setItem(
-            "portfolio-cap-settings",
-            JSON.stringify(settings)
-        );
-    }
-} catch (error) {
-    console.warn("Could not load cap settings:", error);
+function getDefaultSettings() {
+    return isMobileLayout
+        ? MOBILE_DEFAULT_SETTINGS
+        : DESKTOP_DEFAULT_SETTINGS;
 }
+
+function getSettingsKey() {
+    return isMobileLayout ? MOBILE_SETTINGS_KEY : DESKTOP_SETTINGS_KEY;
+}
+
+function loadSettings() {
+    const defaults = getDefaultSettings();
+
+    try {
+        const saved = JSON.parse(localStorage.getItem(getSettingsKey()));
+        if (saved && typeof saved === "object") {
+            const loaded = { ...defaults, ...saved };
+
+            // Keep the legacy desktop migration limited to desktop settings.
+            if (!isMobileLayout && Number(saved.size) === 100) {
+                loaded.size = 42;
+            }
+
+            return loaded;
+        }
+    } catch (error) {
+        console.warn("Could not load cap settings:", error);
+    }
+
+    return { ...defaults };
+}
+
+let settings = loadSettings();
 
     const THEMES = {
         classic: {
@@ -154,7 +190,7 @@ try {
     function saveSettings() {
         try {
             localStorage.setItem(
-                "portfolio-cap-settings",
+                getSettingsKey(),
                 JSON.stringify(settings)
             );
         } catch (error) {
@@ -351,7 +387,7 @@ try {
                     <output id="cap-size-value"></output>
                 </label>
                 <input id="cap-size" type="range"
-                    min="35" max="150" value="${settings.size}">
+                    min="20" max="150" value="${settings.size}">
             </div>
 
             <div class="portfolio-cap-control">
@@ -599,9 +635,12 @@ try {
 
 function updateCapPosition() {
 
-    const targetPortrait = getTargetPortrait();
-    if (!targetPortrait) return;
-    const rect = targetPortrait.getBoundingClientRect();
+    // Refresh the target because main.js creates/moves the mobile portrait.
+    portrait = getActivePortrait();
+
+    if (!portrait) return;
+
+    const rect = portrait.getBoundingClientRect();
 
     if (!rect.width || !rect.height) return;
 
@@ -972,9 +1011,9 @@ function updateCapPosition() {
     // =====================================================
 
     document.getElementById("cap-reset").addEventListener("click", () => {
-        settings = { ...DEFAULT_SETTINGS };
+        settings = { ...getDefaultSettings() };
 
-        autoRotate = false;
+        autoRotate = settings.autoRotate;
         userRotation = 0;
 
         document.getElementById("cap-size").value = settings.size;
@@ -1010,6 +1049,44 @@ function updateCapPosition() {
         document.getElementById("cap-auto").style.background = "";
     });
 
+    // Switch settings when the viewport crosses the mobile breakpoint.
+    // Each layout retains its own values in LocalStorage.
+    function syncSettingsControls() {
+        const controls = [
+            ["cap-size", "cap-size-value", "size", "%"],
+            ["cap-x", "cap-x-value", "x", "px"],
+            ["cap-y", "cap-y-value", "y", "px"],
+            ["cap-tilt", "cap-tilt-value", "tilt", "°"]
+        ];
+
+        controls.forEach(([inputId, outputId, key, suffix]) => {
+            document.getElementById(inputId).value = settings[key];
+            document.getElementById(outputId).textContent = settings[key] + suffix;
+        });
+
+        document.getElementById("cap-visible").checked = settings.visible;
+        document.getElementById("cap-rotation").value = 0;
+        document.getElementById("cap-rotation-value").textContent = "0°";
+        document.getElementById("cap-auto").style.background =
+            settings.autoRotate ? "rgba(16,185,129,.45)" : "";
+
+        autoRotate = settings.autoRotate;
+        userRotation = 0;
+        tiltRotation = settings.tilt * Math.PI / 180;
+        applyTheme(settings.theme);
+        updateMovementButtons();
+        updateCapPosition();
+    }
+
+    MOBILE_QUERY.addEventListener("change", () => {
+        // Save the layout being left before loading the other layout's values.
+        saveSettings();
+        isMobileLayout = MOBILE_QUERY.matches;
+        settings = loadSettings();
+        syncSettingsControls();
+        applySettings();
+    });
+
     // =====================================================
     // 21. DRAG ROTATION
     // =====================================================
@@ -1019,9 +1096,11 @@ function updateCapPosition() {
     let lastY = 0;
 
     function pointerHitsCap(event) {
-        const targetPortrait = getTargetPortrait();
-        if (!targetPortrait) return false;
-        const rect = targetPortrait.getBoundingClientRect();
+        portrait = getActivePortrait();
+
+        if (!portrait) return false;
+
+        const rect = portrait.getBoundingClientRect();
 
         const centerX =
             rect.left + rect.width / 2 + Number(settings.x);
@@ -1115,22 +1194,17 @@ function updateCapPosition() {
 
     if ("ResizeObserver" in window) {
         const observer = new ResizeObserver(updateCapPosition);
-        observer.observe(originalPortrait);
-        const observeMobilePortrait = () => {
-            const mobilePortrait = document.querySelector(
-                "#home .vscode-mobile-about .about-mobile-animated-portrait .home__blob"
-            );
-            if (mobilePortrait) observer.observe(mobilePortrait);
-        };
-        observeMobilePortrait();
-        const panelObserver = new MutationObserver(() => {
-            observeMobilePortrait();
-            updateCapPosition();
-        });
-        const homeRoot = document.getElementById("home");
-        if (homeRoot) panelObserver.observe(homeRoot, {
-            subtree: true, attributes: true, attributeFilter: ["style", "class"]
-        });
+
+        const desktopPortrait = document.querySelector(
+            "#home .home__blob"
+        );
+
+        const mobilePortrait = document.querySelector(
+            ".mobile-about-portrait .home__blob"
+        );
+
+        if (desktopPortrait) observer.observe(desktopPortrait);
+        if (mobilePortrait) observer.observe(mobilePortrait);
     }
 
     // =====================================================
