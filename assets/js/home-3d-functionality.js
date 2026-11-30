@@ -38,11 +38,12 @@ import { createGraduationCap } from "./home-3d-shape.js";
                 "#home .vscode-mobile-about .about-mobile-animated-portrait .home__blob"
             );
             const panel = mobilePortrait?.closest(".vscode-mobile-about");
-            if (mobilePortrait && panel) {
+            const frame = mobilePortrait?.closest(".about-mobile-animated-portrait");
+            if (mobilePortrait && panel && frame) {
                 const panelStyle = window.getComputedStyle(panel);
-                const rect = mobilePortrait.getBoundingClientRect();
+                const frameRect = frame.getBoundingClientRect();
                 if (panelStyle.display !== "none" && panelStyle.visibility !== "hidden" &&
-                    Number(panelStyle.opacity) > 0.05 && rect.width > 0 && rect.height > 0) {
+                    Number(panelStyle.opacity) > 0.05 && frameRect.width > 0 && frameRect.height > 0) {
                     return mobilePortrait;
                 }
             }

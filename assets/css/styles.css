@@ -9480,3 +9480,49 @@ html, body {
   #home-3d-canvas.home-3d-canvas { display:block !important; visibility:visible !important; opacity:1 !important; pointer-events:none !important; }
   .portfolio-cap-gear, #portfolio-cap-ui { display:none !important; }
 }
+
+
+/* MOBILE ABOUT — exact Introduction portrait frame + shared live 3D cap */
+@media screen and (max-width: 767px) {
+  #home .vscode-mobile-about .about-mobile-animated-portrait {
+    display: flex !important;
+    position: relative !important;
+    width: min(100%, 390px) !important;
+    max-width: 390px !important;
+    min-height: 220px !important;
+    height: auto !important;
+    margin: 10px auto 22px !important;
+    padding: 15px !important;
+    box-sizing: border-box !important;
+    align-items: center !important;
+    justify-content: center !important;
+    border: 1px solid rgba(139, 92, 246, .35) !important;
+    border-radius: 18px !important;
+    background: var(--container-color) !important;
+    box-shadow: 0 0 12px rgba(139,92,246,.12), 0 0 35px rgba(59,130,246,.08), inset 0 0 18px rgba(139,92,246,.06) !important;
+    isolation: isolate !important;
+    overflow: visible !important;
+  }
+  #home .vscode-mobile-about .about-mobile-animated-portrait::before {
+    content: ""; position: absolute; inset: -5px; border: 1px solid rgba(139,92,246,.12);
+    border-radius: 22px; pointer-events: none; z-index: 4;
+  }
+  #home .vscode-mobile-about .about-mobile-animated-portrait .home__blob {
+    display: block !important; position: relative !important; z-index: 1 !important;
+    width: 200px !important; max-width: 100% !important; height: auto !important;
+  }
+  #home .vscode-mobile-about .about-mobile-animated-portrait .portrait-neon-border {
+    display: block !important; position: absolute !important; inset: -2px !important;
+    width: calc(100% + 4px) !important; height: calc(100% + 4px) !important;
+    pointer-events: none !important; z-index: 4 !important;
+  }
+  /* A single full-screen Three.js canvas follows whichever portrait is active. */
+  html body #home-3d-canvas.home-3d-canvas {
+    display: block !important; visibility: visible !important; opacity: 1 !important;
+    pointer-events: none !important; z-index: 2147483000 !important;
+  }
+  .portfolio-cap-gear, #portfolio-cap-ui { display: none !important; }
+}
+@media screen and (min-width: 768px) {
+  .about-mobile-animated-portrait { display: none !important; }
+}

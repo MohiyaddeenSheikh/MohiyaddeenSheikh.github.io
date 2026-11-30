@@ -272,8 +272,8 @@ if (aboutContainer) {
         mobilePortrait.classList.add("about-mobile-animated-portrait");
         mobilePortrait.setAttribute("aria-hidden", "true");
 
-        // The original canvas owns the live Three.js renderer. Do not clone it:
-        // a second canvas would not create a second independent animation.
+        // Keep the full portrait box (blue/glass background, neon border,
+        // decorative pseudo-elements and SVG) but reuse the one live Three.js canvas.
         mobilePortrait.querySelectorAll("canvas").forEach(canvas => canvas.remove());
 
         // Give the cloned SVG mask a unique ID so it cannot affect the desktop portrait.
