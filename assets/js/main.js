@@ -128,7 +128,7 @@ document.addEventListener("DOMContentLoaded", () => {
        VARIABLES
     ===================================================== */
 
-    const mobile = window.matchMedia("(max-width: 767px)");
+    const mobile = window.matchMedia("(max-width: 767px), (min-width: 768px) and (max-width: 1024px) and (orientation: portrait)");
 
     let frame = null;
 
@@ -1605,7 +1605,7 @@ skillsPane.querySelectorAll(".skills__data").forEach(item => {
        INTRODUCTION → ABOUT ME → SKILLS → QUALIFICATION
     ===================================================== */
 
-    const desktop = window.matchMedia("(min-width: 1025px)");
+    const desktop = window.matchMedia("(min-width: 768px) and (orientation: landscape)");
 
     let desktopAboutView = null;
     let desktopSkillsView = null;
@@ -1827,7 +1827,7 @@ skillsPane.querySelectorAll(".skills__data").forEach(item => {
 // SKILLS — ANIMATED DESKTOP CIRCLES + MOBILE BARS
 // =========================================================
 
-const isDesktopSkills = window.matchMedia("(min-width: 1025px)");
+const isDesktopSkills = window.matchMedia("(min-width: 768px) and (orientation: landscape)");
 
 skillsContent.querySelectorAll(".skills__data").forEach(item => {
 
@@ -3240,7 +3240,7 @@ const bubbleSwitch = document.getElementById("bubble-toggle");
 const profileImageBox = home.querySelector(".home__img");
 const statusStrip = vscode.querySelector(".vscode-mini-status");
 
-const desktopBubbleLayout = window.matchMedia("(min-width: 1025px)");
+const desktopBubbleLayout = window.matchMedia("(min-width: 768px) and (orientation: landscape)");
 
 function positionBubbleSwitch() {
 

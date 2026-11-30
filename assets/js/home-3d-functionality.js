@@ -92,10 +92,10 @@ import { createGraduationCap } from "./home-3d-shape.js";
 // Mobile has its own starting position and independent saved preferences.
 const MOBILE_DEFAULT_SETTINGS = {
     ...DESKTOP_DEFAULT_SETTINGS,
-    size: 35,
-    x: 0,
-    y: -5,
-    tilt: 0
+    size: 40,
+    x: -5,
+    y: -7,
+    tilt: 5
 };
 
 const MOBILE_QUERY = window.matchMedia("(max-width: 767px)");
@@ -642,20 +642,35 @@ function updateCapPosition() {
 
     if (!portrait) return;
 
-    const rect = portrait.getBoundingClientRect();
+    const portraitRect = portrait.getBoundingClientRect();
+    if (!portraitRect.width || !portraitRect.height) return;
 
-    if (!rect.width || !rect.height) return;
+    // MOBILE ABOUT ONLY: use the OUTER framed card as the coordinate system.
+    // X is measured from the frame's horizontal centre; Y from its top border.
+    // Desktop keeps its original portrait-based positioning unchanged.
+    const mobileAboutFrame = isMobileLayout
+        ? portrait.closest(".about-mobile-animated-portrait")
+        : null;
+    const isMobileAbout = !!mobileAboutFrame;
+    const anchorRect = isMobileAbout
+        ? mobileAboutFrame.getBoundingClientRect()
+        : portraitRect;
 
-    const startX =
-        rect.left + rect.width * 0.5 + Number(settings.x);
+    if (!anchorRect.width || !anchorRect.height) return;
 
-    const startY =
-        rect.top + rect.height * 0.05 + Number(settings.y);
+    const startX = isMobileAbout
+        ? anchorRect.left + anchorRect.width / 2 + Number(settings.x)
+        : anchorRect.left + anchorRect.width * 0.5 + Number(settings.x);
+
+    const startY = isMobileAbout
+        ? anchorRect.top + Number(settings.y)
+        : anchorRect.top + anchorRect.height * 0.05 + Number(settings.y);
 
     const startDocumentY = startY + window.scrollY;
 
+    // Keep the cap scale tied to the actual portrait image, not the padded frame.
     const startScale =
-        rect.width * 0.90 *
+        portraitRect.width * 0.90 *
         (Number(settings.size) / 100) / 2;
 
     const capHalfHeight = startScale * 0.72;
@@ -1066,6 +1081,13 @@ function updateCapPosition() {
             document.getElementById(outputId).textContent = settings[key] + suffix;
         });
 
+        const xLabel = document.querySelector('label:has(#cap-x) span');
+        const yLabel = document.querySelector('label:has(#cap-y) span');
+        if (xLabel) xLabel.textContent = isMobileLayout
+            ? "X from About frame centre" : "Horizontal position";
+        if (yLabel) yLabel.textContent = isMobileLayout
+            ? "Y from About frame top border" : "Vertical position";
+
         document.getElementById("cap-visible").checked = settings.visible;
         document.getElementById("cap-rotation").value = 0;
         document.getElementById("cap-rotation-value").textContent = "0°";
@@ -1102,18 +1124,22 @@ function updateCapPosition() {
 
         if (!portrait) return false;
 
-        const rect = portrait.getBoundingClientRect();
+        const portraitRect = portrait.getBoundingClientRect();
+        const mobileFrame = isMobileLayout
+            ? portrait.closest(".about-mobile-animated-portrait")
+            : null;
+        const rect = mobileFrame
+            ? mobileFrame.getBoundingClientRect()
+            : portraitRect;
 
-        const centerX =
-            rect.left + rect.width / 2 + Number(settings.x);
+        const centerX = rect.left + rect.width / 2 + Number(settings.x);
+        const centerY = mobileFrame
+            ? rect.top + Number(settings.y)
+            : rect.top + rect.height * 0.05 + Number(settings.y);
 
-        const centerY =
-            rect.top + rect.height * 0.05 + Number(settings.y);
-
-        const width = rect.width * 1.15 *
+        const width = portraitRect.width * 1.15 *
             (Number(settings.size) / 100);
-
-        const height = rect.width * 0.8 *
+        const height = portraitRect.width * 0.8 *
             (Number(settings.size) / 100);
 
         return (
