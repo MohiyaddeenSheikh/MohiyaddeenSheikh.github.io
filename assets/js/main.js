@@ -1021,6 +1021,10 @@ skillsPane.querySelectorAll(".skills__data").forEach(item => {
 
             if (leftArrow && rightArrow) {
 
+                // Keep the introductory swipe cue tied to the active panel.
+                rightArrow.dataset.activeView = viewName;
+                leftArrow.dataset.activeView = viewName;
+
                 // First page: only right arrow
                 if (nextIndex === 0) {
                     leftArrow.style.display = "none";
@@ -1253,8 +1257,15 @@ skillsPane.querySelectorAll(".skills__data").forEach(item => {
         leftArrow.className = "vscode-side-arrow vscode-left-arrow";
         rightArrow.className = "vscode-side-arrow vscode-right-arrow";
 
-        leftArrow.innerHTML = "&#10094;";
-        rightArrow.innerHTML = "&#10095;";
+        // Each navigation control shows its swipe direction beneath the arrow.
+        leftArrow.innerHTML = `
+            <span class="swipe-cue-chevron" aria-hidden="true">‹</span>
+            <span class="swipe-cue-label" aria-hidden="true">SWIPE RIGHT</span>
+        `;
+        rightArrow.innerHTML = `
+            <span class="swipe-cue-chevron" aria-hidden="true">›</span>
+            <span class="swipe-cue-label" aria-hidden="true">SWIPE LEFT</span>
+        `;
 
         leftArrow.setAttribute("aria-label", "Previous panel");
         rightArrow.setAttribute("aria-label", "Next panel");
